@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Cities After Dark</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+
+    <!-- 正确且唯一的 Mapbox GL JS v1.13.0 -->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v1.13.0/mapbox-gl.css" rel="stylesheet" />
+    <script src="https://api.mapbox.com/mapbox-gl-js/v1.13.0/mapbox-gl.js"></script>
+
+    <style>
+        body { margin:0; font-family: system-ui; }
+        #container { display: flex; }
+        #map {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        flex: 1;
+        }
+        #story {
+        width: 35vw;
+        max-width: 480px;
+        padding: 40px;          /* 字体周边留白 */
+        overflow: auto;
+        height: 100vh;
+
+        background: #111;       /* ★ 背景颜色（深色） */
+        color: #eee;            /* ★ 字体颜色（浅色） */
+        font-size: 18px;        /* ★ 字体大小 */
+        line-height: 2.5;       /* ★ 行间距：越大越松 */
+
+        letter-spacing: 0.3px;  /* 可选：字间距 */
+        }
+        .step { margin: 60px 0; padding: 10px 0; }
+        .step.active { font-weight: bold; color: #89e7ff; }
+    </style>
+</head>
+
+<body>
+    <div id="container">
+        <div id="map"></div>
+        <div id="story">
+            <section class="step" data-scene="global-night">
+            <h2>Global: Night Sky Brightness</h2>
+            <p>At night, the city becomes a different kind of map. Illumination spills across streets, follows transit corridors, pools around centers of activity, and fades at the edges where infrastructure thins or fails. These patterns of brightness and darkness are not accidental; they are the spatial signatures of energy systems, mobility networks, and social life. By tracing night-time light alongside power generation, land-use, demographic conditions, and street-light failures, we uncover a hidden geography of the city—one shaped not only by design, but by maintenance, inequality, and the flows of power that determine who is illuminated and who is left in the shadows. “Night, Light, and the City” invites us to read urban brightness as both a physical phenomenon and a political one: a lens through which the quiet infrastructures of everyday life become visible.</p>
+            </section>
+
+            <section class="step" data-scene="shanghai-metro">
+            <h2>Shanghai: Night Sky Brightness and Subway</h2>
+            <p>In Shanghai, the night sky reveals an unexpected cartography. The city’s glow, captured by satellite night-light data, traces the contours of its subway network with striking precision. The brightness does not merely mark illumination; it marks activity, density, and the pulse of everyday movement. Light becomes a proxy for the urban metabolism—an emergent structure shaped not by planners’ lines but by collective patterns of living, commuting, and gathering. Here, the night sky functions like an X-ray: exposing the invisible bones of the city.</p>
+            </section>
+
+            <section class="step" data-scene="global-power">
+            <h2>Global: Power Plants and Night Sky Brightness</h2>
+            <p>Viewed globally, the relationship between night-time brightness and the distribution of power plants reveals a deeper entanglement between energy and illumination. Urban luminosity is not random but tethered to the infrastructures that generate power—thermal stations, hydroelectric dams, nuclear complexes, and sprawling wind and solar fields. These networks do not just power cities; they shape the very gradients of planetary light. By comparing night-light intensity with the geography of global electricity generation, we see light as the visible endpoint of a vast and uneven energy system, exposing regions of abundance, scarcity, and infrastructural dependency.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-streetlights">
+            <h2>New York street light infrastructure</h2>
+            <p>In New York City, streetlights form the city’s most ubiquitous and democratic infrastructure—touching every sidewalk, park edge, and residential block.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-light">
+            <h2>Nighttime darkness & Nighttime accidents</h2>
+            <p> Yet the 311 complaint data reveals a city where illumination frequently falters. Lights that fail at night create pockets of darkness; lights that stay on during the day waste energy and signal mismanagement; flickering lights index instability and unease. Mapped against land-use patterns, these failures expose the spatial logic of aging infrastructure, maintenance inequalities, and the uneven rhythms of urban attention. The everyday functioning of the city becomes legible through the moments when light breaks down.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-311">
+            <h2>Nighttime darkness & Nighttime accidents</h2>
+            <p>When street-lighting failures intersect with night-time traffic accidents and demographic patterns, a sharper narrative emerges: light is not only a technical system but a social one. Areas with more frequent “lights-out” complaints often align with higher accident density, older housing stock, or communities facing economic precarity. Illumination becomes a distributed urban resource—unevenly allocated and unequally maintained. Darkness, in this context, is not merely the absence of light; it is the presence of risk, vulnerability, and infrastructural marginality. Through these layers, the city’s nocturnal landscape reveals a geography of privilege and exposure.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-industry">
+            <h2>Nighttime darkness & Nighttime accidents</h2>
+            <p>Night-time 311 complaints about streetlights—whether describing outages, dim lighting, or persistent flickering—cluster along New York’s industrial corridors and waterfront terminals. These zones operate as logistical frontiers: spaces of circulation, storage, and heavy transport rather than residential presence. Their illumination is both essential and fragile, subject to infrastructural stress and deferred maintenance. The concentration of failures in these areas suggests that the city’s peripheral working landscapes bear a disproportionate share of nocturnal vulnerability, where darkness becomes an ambient condition of labor, mobility, and marginality.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-office">
+            <h2>Nighttime darkness & Nighttime accidents</h2>
+            <p>Daytime complaints of streetlights remaining on—wasting energy under full sun—are most heavily concentrated in dense commercial districts. These are zones of high turnover, intense foot traffic, and constant managerial churn. When lights malfunction by staying on during daylight hours, they expose the hidden inefficiencies built into the maintenance cycles of high-demand urban cores. The phenomenon becomes a spatial indicator of where attention is abundant, but coordination is thin.</p>
+            </section>
+
+            <section class="step" data-scene="nyc-crash">
+            <h2>Nighttime darkness & Nighttime accidents</h2>
+            <p>Overlaying night-time traffic accidents with streetlight-related 311 complaints reveals a striking pattern of urban exposure. Areas with high accident density but low complaint rates tend to be office districts—places with transient populations who rely on the space but do not inhabit it. In contrast, zones with both high accident rates and high complaint frequencies cluster around industrial sites and large parks, where lighting failures directly intersect with risk and spatial isolation. Residential neighborhoods generally show lower accident levels, yet many communities at the city’s edges exhibit elevated rates of night-time lighting complaints. These patterns suggest that illumination, safety, and civic voice are unevenly distributed across the urban landscape, shaped by who moves through a space, who depends on it, and who is able—or unable—to demand its repair.</p>
+            </section>
+        </div>
+    </div>
+
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1IjoiamVyZW15d2luZGd1IiwiYSI6ImNtY3UxMGdoOTAxcGEyaW9xMGJheW5ybzEifQ.3awWC_TU0b4RdbVmRnaf5g';
+
+    const INITIAL_STYLE = 'mapbox://styles/jeremywindgu/cmi7yw9hj003h01s33poi13lg';
+
+    const map = new mapboxgl.Map({
+        container: 'map',
+        style: INITIAL_STYLE,
+        center: [0, 20],
+        zoom: 2
+    });
+
+    // 记录当前 style
+    let currentStyle = INITIAL_STYLE;
+
+    const scenes = {
+        'global-night': {
+            center: [0, 20],
+            zoom: 2,
+            pitch: 0,
+            bearing: 0,
+            onEnter: () => {
+                map.setLayoutProperty('shanghai0', 'visibility', 'none');
+                map.setLayoutProperty('shanghai1', 'visibility', 'none');
+                map.setLayoutProperty('plants', 'visibility', 'none');
+                map.setLayoutProperty('night', 'visibility', 'visible');
+                map.setLayoutProperty('street', 'visibility', 'none');
+                map.setLayoutProperty('street2', 'visibility', 'none');
+            }
+        },
+
+        'shanghai-metro': {
+            center: [121.47, 31.23],
+            zoom: 10,
+            pitch: 0,
+            bearing: 0,
+            onEnter: () => {
+                map.setLayoutProperty('shanghai0', 'visibility', 'visible');
+                map.setLayoutProperty('shanghai1', 'visibility', 'visible');
+                map.setLayoutProperty('plants', 'visibility', 'none');
+                map.setLayoutProperty('night', 'visibility', 'visible');
+                map.setLayoutProperty('street', 'visibility', 'none');
+                map.setLayoutProperty('street2', 'visibility', 'none');
+            }
+        },
+
+        'global-power': {
+            zoom: 4,
+            pitch: 0,
+            bearing: 0,
+            onEnter: () => {
+                map.setLayoutProperty('shanghai0', 'visibility', 'none');
+                map.setLayoutProperty('shanghai1', 'visibility', 'none');
+                map.setLayoutProperty('plants', 'visibility', 'visible');
+                map.setLayoutProperty('night', 'visibility', 'visible');
+                map.setLayoutProperty('street', 'visibility', 'none');
+                map.setLayoutProperty('street2', 'visibility', 'none');
+            }
+        },
+
+        'nyc-streetlights': {
+            center: [-73.95, 40.72],
+            zoom: 13,
+            pitch: 45,
+            bearing: -20,
+            style: 'mapbox://styles/jeremywindgu/cmi7yw9hj003h01s33poi13lg',
+            onEnter: () => {
+                map.setLayoutProperty('shanghai0', 'visibility', 'none');
+                map.setLayoutProperty('shanghai1', 'visibility', 'none');
+                map.setLayoutProperty('plants', 'visibility', 'none');
+                map.setLayoutProperty('night', 'visibility', 'none');
+                map.setLayoutProperty('street', 'visibility', 'visible');
+                map.setLayoutProperty('street2', 'visibility', 'visible');
+            }
+        },
+
+        'nyc-light': {
+            center: [-73.95, 40.72],
+            zoom: 13,
+            pitch: 45,
+            bearing: -20,
+            style: 'mapbox://styles/jeremywindgu/cmi852k5c004c01sb6fh22irk',
+            onEnter: () => {
+                map.setLayoutProperty('crash', 'visibility', 'none');
+                map.setLayoutProperty('strange', 'visibility', 'none');
+                map.setLayoutProperty('out', 'visibility', 'none');
+                map.setLayoutProperty('dayburning', 'visibility', 'none');
+                map.setLayoutProperty('part1', 'visibility', 'none');
+                map.setLayoutProperty('part2', 'visibility', 'none');
+                map.setLayoutProperty('O', 'visibility', 'visible');
+                map.setLayoutProperty('S', 'visibility', 'visible');
+                map.setLayoutProperty('D', 'visibility', 'visible');
+            }
+        },
+
+        'nyc-311': {
+            center: [-74.00, 40.63],
+            zoom: 10,
+            pitch: 45,
+            bearing: -20,
+            onEnter: () => {
+                map.setLayoutProperty('crash', 'visibility', 'none');
+                map.setLayoutProperty('strange', 'visibility', 'visible');
+                map.setLayoutProperty('out', 'visibility', 'visible');
+                map.setLayoutProperty('dayburning', 'visibility', 'visible');
+                map.setLayoutProperty('part1', 'visibility', 'none');
+                map.setLayoutProperty('part2', 'visibility', 'none');
+                map.setLayoutProperty('O', 'visibility', 'none');
+                map.setLayoutProperty('S', 'visibility', 'none');
+                map.setLayoutProperty('D', 'visibility', 'none');
+            }
+        },
+
+        'nyc-industry': {
+            center: [-73.96, 40.70],
+            zoom: 12,
+            pitch: 45,
+            bearing: -20,
+            onEnter: () => {
+                map.setLayoutProperty('crash', 'visibility', 'none');
+                map.setLayoutProperty('strange', 'visibility', 'visible');
+                map.setLayoutProperty('out', 'visibility', 'visible');
+                map.setLayoutProperty('dayburning', 'visibility', 'none');
+                map.setLayoutProperty('part1', 'visibility', 'visible');
+                map.setLayoutProperty('part2', 'visibility', 'visible');
+                map.setLayoutProperty('O', 'visibility', 'none');
+                map.setLayoutProperty('S', 'visibility', 'none');
+                map.setLayoutProperty('D', 'visibility', 'none');
+            }
+        },
+
+        'nyc-office': {
+            center: [-74.02, 40.72],
+            zoom: 12,
+            pitch: 45,
+            bearing: -20,
+            onEnter: () => {
+                map.setLayoutProperty('crash', 'visibility', 'none');
+                map.setLayoutProperty('strange', 'visibility', 'none');
+                map.setLayoutProperty('out', 'visibility', 'none');
+                map.setLayoutProperty('dayburning', 'visibility', 'visible');
+                map.setLayoutProperty('part1', 'visibility', 'visible');
+                map.setLayoutProperty('part2', 'visibility', 'visible');
+                map.setLayoutProperty('O', 'visibility', 'none');
+                map.setLayoutProperty('S', 'visibility', 'none');
+                map.setLayoutProperty('D', 'visibility', 'none');
+            }
+        },
+
+        'nyc-crash': {
+            center: [-73.95, 40.72],
+            zoom: 11,
+            pitch: 0,
+            bearing: 0,
+            onEnter: () => {
+                map.setLayoutProperty('crash', 'visibility', 'visible');
+                map.setLayoutProperty('strange', 'visibility', 'visible');
+                map.setLayoutProperty('out', 'visibility', 'visible');
+                map.setLayoutProperty('dayburning', 'visibility', 'visible');
+                map.setLayoutProperty('part1', 'visibility', 'visible');
+                map.setLayoutProperty('part2', 'visibility', 'visible');
+                map.setLayoutProperty('O', 'visibility', 'none');
+                map.setLayoutProperty('S', 'visibility', 'none');
+                map.setLayoutProperty('D', 'visibility', 'none');
+            }
+        }
+    };
+
+    const steps = document.querySelectorAll('.step');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                steps.forEach(s => s.classList.remove('active'));
+                entry.target.classList.add('active');
+
+                const sceneId = entry.target.dataset.scene;
+                const s = scenes[sceneId];
+
+                // 把飞行和图层显示逻辑封装成一个函数
+                const applyScene = () => {
+                    map.flyTo({
+                        center: s.center,
+                        zoom: s.zoom,
+                        pitch: s.pitch,
+                        bearing: s.bearing,
+                        duration: 2000
+                    });
+                    if (s.onEnter) s.onEnter();
+                };
+
+                // 如果这个 scene 想切换 style
+                if (s.style && s.style !== currentStyle) {
+                    currentStyle = s.style;
+                    map.setStyle(s.style);
+
+                    // 等新 style 加载好之后再执行 onEnter 和 flyTo
+                    map.once('styledata', () => {
+                        // 确保 style 真正加载完成
+                        if (map.isStyleLoaded()) {
+                            applyScene();
+                        }
+                    });
+                } else {
+                    // 不切换 style，就直接应用场景
+                    applyScene();
+                }
+            }
+        });
+    }, { threshold: 0.6 });
+
+    steps.forEach(step => observer.observe(step));
+</script>
+
+</body>
+</html>
