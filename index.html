@@ -5,7 +5,7 @@
     <title>Cities After Dark</title>
     <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
 
-    <!-- 正确且唯一的 Mapbox GL JS v1.13.0 -->
+    <!-- Mapbox GL JS v1.13.0 -->
     <link href="https://api.mapbox.com/mapbox-gl-js/v1.13.0/mapbox-gl.css" rel="stylesheet" />
     <script src="https://api.mapbox.com/mapbox-gl-js/v1.13.0/mapbox-gl.js"></script>
 
@@ -21,19 +21,61 @@
         #story {
         width: 35vw;
         max-width: 480px;
-        padding: 40px;          /* 字体周边留白 */
+        padding: 40px;          /* padding around text */
         overflow: auto;
         height: 100vh;
 
-        background: #111;       /* ★ 背景颜色（深色） */
-        color: #eee;            /* ★ 字体颜色（浅色） */
-        font-size: 18px;        /* ★ 字体大小 */
-        line-height: 2.5;       /* ★ 行间距：越大越松 */
+        background: #111;       /* dark background */
+        color: #eee;            /* light text color */
+        font-size: 18px;        /* font size */
+        line-height: 2.5;       /* line spacing */
 
-        letter-spacing: 0.3px;  /* 可选：字间距 */
+        letter-spacing: 0.3px;  /* optional: letter spacing */
         }
         .step { margin: 60px 0; padding: 10px 0; }
         .step.active { font-weight: bold; color: #89e7ff; }
+
+        #legend {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 16px 20px;
+            border-radius: 10px;
+            max-width: 260px;
+            font-size: 14px;
+            line-height: 1.4;
+            z-index: 5;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+        }
+        #legend.hidden { display: none; }
+        .legend-content { display: flex; flex-direction: column; gap: 10px; }
+        .legend-title { font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+        .legend-section + .legend-section { margin-top: 6px; }
+        .legend-section h4 {
+            margin: 0 0 4px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cfd8dc;
+        }
+        .legend-item { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+        .legend-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+        }
+        .legend-gradient {
+            flex: 1;
+            height: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .legend-label { flex: 1.6; }
     </style>
 </head>
 
@@ -100,7 +142,7 @@
         zoom: 2
     });
 
-    // 记录当前 style
+    // Track current style
     let currentStyle = INITIAL_STYLE;
 
     const scenes = {
@@ -256,6 +298,189 @@
         }
     };
 
+    const sharedLandUseLegend = [
+        { label: '01 One & Two Family Buildings', color: 'hsl(74, 85%, 50%)' },
+        { label: '02 Multi-Family Walk-Up Buildings', color: 'hsl(97, 69%, 46%)' },
+        { label: '03 Multi-Family Elevator Buildings', color: 'hsl(131, 59%, 34%)' },
+        { label: '04 Mixed Residential & Commercial', color: 'hsl(196, 89%, 51%)' },
+        { label: '05 Commercial & Office Buildings', color: 'hsl(219, 78%, 43%)' },
+        { label: '06 Industrial & Manufacturing', color: 'hsl(51, 95%, 62%)' },
+        { label: '07-08 Transportation & Public Utility', color: 'hsl(33, 88%, 56%)' },
+        { label: '09-11 Open Space, Parking, Vacant Land', color: 'hsl(306, 0%, 8%)' }
+    ];
+
+    const complaintGradient = ['rgb(253, 213, 18)', 'rgb(255, 5, 5)'];
+    const crashGradient = ['rgb(3, 3, 3)', 'rgb(255, 255, 255)'];
+
+    const legendConfig = {
+        'global-power': {
+            title: 'Global Power Plant Types',
+            sections: [
+                {
+                    items: [
+                        { label: 'Coal', color: 'rgb(247, 115, 38)' },
+                        { label: 'Oil / Gas', color: 'rgb(255, 183, 77)' },
+                        { label: 'Nuclear', color: 'rgb(134, 122, 225)' },
+                        { label: 'Hydroelectric', color: 'rgb(79, 195, 247)' },
+                        { label: 'Solar', color: 'rgb(213, 211, 184)' },
+                        { label: 'Bioenergy', color: 'rgb(77, 182, 172)' },
+                        { label: 'Wind', color: 'rgb(153, 199, 209)' },
+                        { label: 'Geothermal', color: 'rgb(206, 177, 177)' }
+                    ]
+                }
+            ]
+        },
+        'nyc-light': {
+            title: '311 Street Light Complaints (Points)',
+            sections: [
+                {
+                    items: [
+                        { label: 'Lights Out (O)', color: 'rgb(14, 160, 251)' },
+                        { label: 'Strange (S)', color: 'rgb(249, 16, 16)' },
+                        { label: 'Dayburning (D)', color: 'rgb(255, 255, 255)' }
+                    ]
+                }
+            ]
+        },
+        'nyc-311': {
+            title: '311 Street Light Complaint Density',
+            sections: [
+                {
+                    title: 'Area Heatmap (Community Level)',
+                    items: [
+                        { label: 'Lights Out (Low → High)', gradient: complaintGradient },
+                        { label: 'Strange (Low → High)', gradient: complaintGradient },
+                        { label: 'Dayburning (Low → High)', gradient: complaintGradient }
+                    ]
+                }
+            ]
+        },
+        'nyc-industry': {
+            title: 'Industrial Corridors: Lighting & Land Use',
+            sections: [
+                {
+                    title: '311 Complaint Density',
+                    items: [
+                        { label: 'Lights Out (Low → High)', gradient: complaintGradient },
+                        { label: 'Strange (Low → High)', gradient: complaintGradient }
+                    ]
+                },
+                {
+                    title: 'Land Use (01-11)',
+                    items: sharedLandUseLegend
+                }
+            ]
+        },
+        'nyc-office': {
+            title: 'Commercial Districts: Dayburning',
+            sections: [
+                {
+                    title: 'Dayburning Complaint Density',
+                    items: [
+                        { label: 'Dayburning (Low → High)', gradient: complaintGradient }
+                    ]
+                },
+                {
+                    title: 'Land Use (01-11)',
+                    items: sharedLandUseLegend
+                }
+            ]
+        },
+        'nyc-crash': {
+            title: 'Nighttime Accidents & Lighting',
+            sections: [
+                {
+                    title: 'Traffic Accidents',
+                    items: [
+                        { label: 'Nighttime Accidents (Low → High)', gradient: crashGradient }
+                    ]
+                },
+                {
+                    title: '311 Complaint Density',
+                    items: [
+                        { label: 'Lights Out (Low → High)', gradient: complaintGradient },
+                        { label: 'Strange (Low → High)', gradient: complaintGradient },
+                        { label: 'Dayburning (Low → High)', gradient: complaintGradient }
+                    ]
+                },
+                {
+                    title: 'Land Use (01-11)',
+                    items: sharedLandUseLegend
+                }
+            ]
+        }
+    };
+
+    const legendEl = document.createElement('div');
+    legendEl.id = 'legend';
+    legendEl.classList.add('hidden');
+
+    const legendTitleEl = document.createElement('div');
+    legendTitleEl.className = 'legend-title';
+    const legendContentEl = document.createElement('div');
+    legendContentEl.className = 'legend-content';
+
+    legendEl.appendChild(legendTitleEl);
+    legendEl.appendChild(legendContentEl);
+    document.body.appendChild(legendEl);
+
+    const renderLegend = (sceneId) => {
+        const config = legendConfig[sceneId];
+        if (!config) {
+            legendEl.classList.add('hidden');
+            return;
+        }
+
+        legendTitleEl.textContent = config.title;
+        legendContentEl.innerHTML = '';
+
+        config.sections.forEach(section => {
+            const sectionEl = document.createElement('div');
+            sectionEl.className = 'legend-section';
+
+            if (section.title) {
+                const sectionTitleEl = document.createElement('h4');
+                sectionTitleEl.textContent = section.title;
+                sectionEl.appendChild(sectionTitleEl);
+            }
+
+            section.items.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'legend-item';
+
+                if (item.gradient) {
+                    const gradientEl = document.createElement('span');
+                    gradientEl.className = 'legend-gradient';
+                    gradientEl.style.background = `linear-gradient(to right, ${item.gradient.join(', ')})`;
+
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'legend-label';
+                    labelEl.textContent = item.label;
+
+                    itemEl.appendChild(gradientEl);
+                    itemEl.appendChild(labelEl);
+                } else {
+                    const swatchEl = document.createElement('span');
+                    swatchEl.className = 'legend-swatch';
+                    swatchEl.style.background = item.color;
+
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'legend-label';
+                    labelEl.textContent = item.label;
+
+                    itemEl.appendChild(swatchEl);
+                    itemEl.appendChild(labelEl);
+                }
+
+                sectionEl.appendChild(itemEl);
+            });
+
+            legendContentEl.appendChild(sectionEl);
+        });
+
+        legendEl.classList.remove('hidden');
+    };
+
     const steps = document.querySelectorAll('.step');
 
     const observer = new IntersectionObserver((entries) => {
@@ -267,7 +492,7 @@
                 const sceneId = entry.target.dataset.scene;
                 const s = scenes[sceneId];
 
-                // 把飞行和图层显示逻辑封装成一个函数
+                // Encapsulate flyTo and layer visibility logic into a function
                 const applyScene = () => {
                     map.flyTo({
                         center: s.center,
@@ -277,22 +502,23 @@
                         duration: 2000
                     });
                     if (s.onEnter) s.onEnter();
+                    renderLegend(sceneId);
                 };
 
-                // 如果这个 scene 想切换 style
+                // If this scene wants to switch style
                 if (s.style && s.style !== currentStyle) {
                     currentStyle = s.style;
                     map.setStyle(s.style);
 
-                    // 等新 style 加载好之后再执行 onEnter 和 flyTo
+                    // Wait for new style to load before executing onEnter and flyTo
                     map.once('styledata', () => {
-                        // 确保 style 真正加载完成
+                        // Ensure style is fully loaded
                         if (map.isStyleLoaded()) {
                             applyScene();
                         }
                     });
                 } else {
-                    // 不切换 style，就直接应用场景
+                    // No style switch, apply scene directly
                     applyScene();
                 }
             }
